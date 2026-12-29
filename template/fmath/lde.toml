@@ -1,0 +1,51 @@
+# Тезисы доклада: VI Международный форум «Математические методы и модели в высокотехнологичном
+# производстве» (ГУАП, 2 декабря 2026). Оформление — по правилам информационного письма форума
+# (профиль fmath-2026): A4, поля 2 см, Times New Roman 12 pt, интервал 1,5, отступ 1,25 см, 4–6 страниц.
+# Настройки и шапка правятся в LDE Studio (шестерёнка ⚙) или здесь.
+
+[document]
+name = "Иванов_АБ_тезисы"  # имя файла по правилам форума: Фамилия_ИО_тезисы (второй доклад — …_тезисы_2)
+profile = "fmath-2026"
+numbering = "continuous"   # нумерация рисунков, таблиц, формул: 1, 2, 3
+block_spacing = "none"
+hyphenation = true
+toc = false                # содержание в тезисах не нужно
+abbreviations = false      # сокращения раскрываются в тексте при первом появлении (правила, п. 15)
+symbols = false
+bibliography = true        # «Библиографический список» в порядке цитирования (правила, п. 18)
+
+[title]                    # шапка тезисов (образец оформления — с. 4 информационного письма)
+udc = "519.633"
+lang = "ru"                # язык тезисов: ru или en; шапка — на обоих языках
+topic = "Сравнение явной и неявной разностных схем для уравнения теплопроводности"
+authors = """
+А.Б. Иванов*
+студент гр. 1234
+"""
+supervisor = """
+В.Г. Петров*
+к.ф.-м.н., доцент
+"""
+affiliation = """
+*Санкт-Петербургский государственный университет аэрокосмического приборостроения
+"""
+abstract = """
+Рассмотрено численное решение одномерного уравнения теплопроводности явной разностной схемой и схемой Кранка – Николсон. Для задачи с известным аналитическим решением рассчитаны погрешности обеих схем на последовательности сгущающихся сеток. Показано, что неявная схема при той же точности требует в десятки раз меньше шагов по времени.
+"""
+keywords = "уравнение теплопроводности, разностная схема, схема Кранка – Николсон, устойчивость, порядок аппроксимации"
+topic_en = "Comparison of explicit and implicit difference schemes for the heat equation"
+authors_en = """
+A.B. Ivanov*
+Student
+"""
+supervisor_en = """
+V.G. Petrov*
+PhD, Associate Professor
+"""
+affiliation_en = """
+*Saint-Petersburg State University of Aerospace Instrumentation
+"""
+abstract_en = """
+The numerical solution of the one-dimensional heat equation by the explicit difference scheme and by the Crank – Nicolson scheme is considered. For a problem with a known analytical solution, the errors of both schemes are computed on a sequence of refined grids. It is shown that the implicit scheme requires tens of times fewer time steps for the same accuracy.
+"""
+keywords_en = "heat equation, difference scheme, Crank – Nicolson scheme, stability, order of approximation"

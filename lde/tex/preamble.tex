@@ -1,0 +1,295 @@
+% ============================================================================
+% LDE v2 — преамбула ГОСТ 7.32-2017 (XeLaTeX). Генерируемый main.tex подключает её.
+% Параметры — со ссылками на пункты стандарта.
+% Пользователь и агент этот файл не правят: оформление задаётся профилем.
+% ============================================================================
+% кегль основного текста задаёт профиль (\def\ldefontsize{12pt} в main.tex до \input); ГОСТ — 14 pt
+\providecommand{\ldefontsize}{14pt}
+\documentclass[\ldefontsize,a4paper]{extarticle}
+
+\usepackage{fontspec}
+\IfFontExistsTF{Times New Roman}
+  {\setmainfont{Times New Roman}}
+  {\setmainfont{texgyretermes}[Extension=.otf,
+     UprightFont=*-regular, BoldFont=*-bold,
+     ItalicFont=*-italic, BoldItalicFont=*-bolditalic]}
+\IfFontExistsTF{Courier New}
+  {\setmonofont{Courier New}}
+  {\IfFontExistsTF{DejaVu Sans Mono}
+    {\setmonofont{DejaVu Sans Mono}}
+    {\setmonofont{texgyrecursor}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold]}}
+
+\usepackage{amsmath,mathtools}
+\usepackage{unicode-math}
+% индексы мельче, чем рассчитан шрифт (58 % против 74 %, см. ниже) — для обоих уровней индексов
+% берутся «индексные» начертания (ssty=0), а не «индекс индекса»
+\IfFontExistsTF{XITS Math}
+  {\setmathfont{XITS Math}[sscript-features={Style=MathScript}]}
+  {\setmathfont{texgyretermes-math.otf}[sscript-features={Style=MathScript}]}
+% Формулы — по правилам размеров MathType (как в отчётах, набранных в Word), а не TeX:
+% 1) числитель и знаменатель дроби — кеглем той строки, где стоит дробь (в тексте, в скобках,
+%    в ячейке матрицы — полного размера; в индексе — размера индекса). \tfrac — явная малая дробь.
+\NewCommandCopy{\ldetexfrac}{\frac}
+\RenewDocumentCommand{\frac}{mm}{\mathchoice
+  {\ldetexfrac{#1}{#2}}
+  {{\displaystyle\ldetexfrac{#1}{#2}}}
+  {\ldetexfrac{\scriptstyle #1}{\scriptstyle #2}}
+  {\ldetexfrac{\scriptscriptstyle #1}{\scriptscriptstyle #2}}}
+% 2) интегралы — наклонные; в выключной формуле — высокие (у Times-шрифта формул они прямые и
+%    короткие). Знак — из Latin Modern Math (тот же рисунок, что в редакторе формул Studio);
+%    высокий вариант берётся явно: при подмене шрифта через range XeTeX его не выбирает.
+\newcommand{\ldebigop}[2]{\mathop{\mathchoice
+  {\hbox{\ldeintfont\XeTeXglyph\XeTeXglyphindex "#2"\relax}}{#1}{#1}{#1}}\nolimits}
+\newcommand{\ldeslantints}{%
+  \setmathfont{latinmodern-math.otf}[range={"222B-"2233},sscript-features={Style=MathScript}]%
+  \newfontfamily\ldeintfont{latinmodern-math.otf}%
+  % unicode-math задаёт \int и др. в начале документа — переопределяем после него
+  \AtBeginDocument{%
+  \NewCommandCopy\ldetexint\int     \RenewDocumentCommand\int{}{\ldebigop{\ldetexint}{integral.v1}}%
+  \NewCommandCopy\ldetexiint\iint   \RenewDocumentCommand\iint{}{\ldebigop{\ldetexiint}{uni222C.v1}}%
+  \NewCommandCopy\ldetexiiint\iiint \RenewDocumentCommand\iiint{}{\ldebigop{\ldetexiiint}{uni222D.v1}}%
+  \NewCommandCopy\ldetexoint\oint   \RenewDocumentCommand\oint{}{\ldebigop{\ldetexoint}{contourintegral.v1}}}}
+\IfFontExistsTF{latinmodern-math.otf}{\ldeslantints}{}
+% 3) индексы — 58 %, индексы индексов — 42 % кегля строки (MathType); у шрифта формул — 74 и 55 %.
+%    unicode-math объявляет размеры только для основного кегля — снимаем, действует общее правило
+\renewcommand{\defaultscriptratio}{.58}
+\renewcommand{\defaultscriptscriptratio}{.42}
+\makeatletter\expandafter\let\csname S@\f@size\endcsname\relax\makeatother
+% кириллица в формулах набирается прямым текстовым шрифтом (LDE оборачивает её в \text)
+\usepackage[english,russian]{babel}
+\usepackage{indentfirst}
+
+% --- п. 6.1.1: поля 30/15/20/20 мм, интервал 1,5, отступ 1,25 см
+\usepackage{geometry}
+\geometry{a4paper,left=30mm,right=15mm,top=20mm,bottom=20mm,footskip=10mm,headsep=0mm}
+\usepackage{setspace}
+\onehalfspacing
+\newcommand{\ldebodyspacing}{\onehalfspacing}% интервал основного текста (профиль меняет)
+\setlength{\parindent}{1.25cm}
+% ручное оформление блоков ({style …}): исходные значения и крючки заголовков
+\newlength{\ldeparindent}\setlength{\ldeparindent}{\parindent}
+\edef\ldebasestretch{\baselinestretch}
+\newcommand{\ldeheadfont}{\bfseries}
+\newcommand{\ldeheadalign}{}
+\newcommand{\ldestructalign}{\centering}
+\newcommand{\ldeheadbefore}{}
+\setlength{\parskip}{0pt}
+\sloppy
+\emergencystretch=2em
+\clubpenalty=10000
+% настройка документа hyphenation = false: без переносов слов (и без разрыва после дефиса);
+% строка добирается растяжением пробелов, \emergencystretch — против выхода за поле
+\newcommand{\ldenohyphenation}{\hyphenpenalty=10000 \exhyphenpenalty=10000 \emergencystretch=4em
+  \AtBeginDocument{\hyphenpenalty=10000 \exhyphenpenalty=10000}}
+\widowpenalty=10000
+
+% --- п. 6.3.1: номер страницы внизу по центру, титул без номера
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[C]{\normalfont\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\fancypagestyle{plain}{\fancyhf{}\fancyfoot[C]{\normalfont\thepage}\renewcommand{\headrulewidth}{0pt}}
+
+\usepackage{graphicx}
+\usepackage{array,longtable,multirow}
+\renewcommand{\arraystretch}{1.15}
+% Отступы вокруг формул, заголовков, рисунков, таблиц, листингов — одна длина (настройка
+% документа block_spacing: none — нет, как в ГОСТ/методичке; line — одна строка).
+\newlength{\ldeblockskip}
+\setlength{\ldeblockskip}{0pt}
+% Блоки (формула, рисунок, таблица) стоят «как следующая строка»: зазор до и после равен обычному
+% зазору между строками текста. Поправки подобраны замером и выражены через
+% межстрочный интервал; \ldeblockskip — добавка по настройке (none: 0, line: ещё одна строка).
+\newlength{\ldeformabove}\newlength{\ldeformbelow}\newlength{\ldefigabove}\newlength{\ldecapgap}
+\newcommand{\ldeapplyskips}{%
+  \setlength{\ldeformabove}{\dimexpr 0.32\baselineskip+\ldeblockskip\relax}%
+  \setlength{\ldeformbelow}{\dimexpr 0.34\baselineskip+\ldeblockskip\relax}%
+  \setlength{\ldefigabove}{\dimexpr 0.34\baselineskip+\ldeblockskip\relax}%
+  \setlength{\ldecapgap}{-0.15\baselineskip}%
+  \setlength{\LTpre}{\ldefigabove}\setlength{\LTpost}{\ldeblockskip}%
+  \setlength{\abovedisplayskip}{\ldeformabove}\setlength{\belowdisplayskip}{\ldeformbelow}%
+  \setlength{\abovedisplayshortskip}{\ldeformabove}\setlength{\belowdisplayshortskip}{\ldeformbelow}%
+  \setlength{\intextsep}{0pt}\setlength{\floatsep}{0pt}\setlength{\textfloatsep}{0pt}}
+\usepackage{float}
+
+% --- п. 6.8.1: формулы — отдельной строкой; отбивки — \ldeblockskip (выше)
+
+% --- п. 6.4.6: перечисления с абзацного отступа, тире
+\usepackage{enumitem}
+\setlist[itemize]{label=--,leftmargin=*,labelindent=\parindent,itemindent=0pt,
+                  topsep=0pt,itemsep=0pt,parsep=0pt,partopsep=0pt}
+\setlist[enumerate]{leftmargin=*,labelindent=\parindent,topsep=0pt,itemsep=0pt,parsep=0pt,partopsep=0pt}
+
+\usepackage{listings}
+% Рамка листинга стоит «как следующая строка»: от строки текста над ней до рамки — обычный просвет
+% (при нулевой отбивке верхняя линия рамки проходила по последней строке абзаца, как подчёркивание).
+\lstset{basicstyle=\ttfamily\small,breaklines=true,breakatwhitespace=false,columns=fullflexible,keepspaces=true,
+        showstringspaces=false,frame=single,framesep=4pt,xleftmargin=0.5cm,xrightmargin=0.5cm,
+        aboveskip=\dimexpr 0.45\baselineskip+\ldeblockskip\relax,
+        belowskip=\dimexpr 0.2\baselineskip+\ldeblockskip\relax,extendedchars=true}
+% listings под XeLaTeX знает только знаки до U+00FF: остальные (кириллица, тире, №) шли в строку
+% мимо разбора, раньше накопленных знаков: «(основной)» → «основной()», «LU-разложение» →
+% «LUразложение-», «R_оп» → «опR_». Знаки объявлены буквами listings (как его extendedchars) —
+% тогда они идут в общем порядке, а строка переносится по словам.
+\makeatletter
+% Внутри lstlisting \discretionary разделяет части строки без дефиса.
+% Разрешаем разрывы даже при hyphenation=false и ручном размере шрифта.
+\lst@AddToHook{Init}{\hyphenpenalty=50\relax\exhyphenpenalty=50\relax}
+% listings даёт точки разрыва только между токенами. Длинные имена и
+% числовые константы выводим частями, не меняя текст и не добавляя пробелы.
+\let\lde@lstappend\lst@Append
+\def\lst@Append{%
+  \ifnum\lst@length>23 \lst@ifletter\lst@Output\else\lst@OutputOther\fi\fi
+  \lde@lstappend}
+\lst@InputCatcodes
+\def\lst@DefEC{%
+  \lst@CCECUse \lst@ProcessLetter
+  ^^80^^81^^82^^83^^84^^85^^86^^87^^88^^89^^8a^^8b^^8c^^8d^^8e^^8f%
+  ^^90^^91^^92^^93^^94^^95^^96^^97^^98^^99^^9a^^9b^^9c^^9d^^9e^^9f%
+  ^^a0^^a1^^a2^^a3^^a4^^a5^^a6^^a7^^a8^^a9^^aa^^ab^^ac^^ad^^ae^^af%
+  ^^b0^^b1^^b2^^b3^^b4^^b5^^b6^^b7^^b8^^b9^^ba^^bb^^bc^^bd^^be^^bf%
+  ^^c0^^c1^^c2^^c3^^c4^^c5^^c6^^c7^^c8^^c9^^ca^^cb^^cc^^cd^^ce^^cf%
+  ^^d0^^d1^^d2^^d3^^d4^^d5^^d6^^d7^^d8^^d9^^da^^db^^dc^^dd^^de^^df%
+  ^^e0^^e1^^e2^^e3^^e4^^e5^^e6^^e7^^e8^^e9^^ea^^eb^^ec^^ed^^ee^^ef%
+  ^^f0^^f1^^f2^^f3^^f4^^f5^^f6^^f7^^f8^^f9^^fa^^fb^^fc^^fd^^fe^^ff%
+  % греческие буквы
+  ^^^^0370^^^^0371^^^^0372^^^^0373^^^^0374^^^^0375^^^^0376^^^^0377^^^^0378^^^^0379^^^^037a^^^^037b%
+  ^^^^037c^^^^037d^^^^037e^^^^037f^^^^0380^^^^0381^^^^0382^^^^0383^^^^0384^^^^0385^^^^0386^^^^0387%
+  ^^^^0388^^^^0389^^^^038a^^^^038b^^^^038c^^^^038d^^^^038e^^^^038f^^^^0390^^^^0391^^^^0392^^^^0393%
+  ^^^^0394^^^^0395^^^^0396^^^^0397^^^^0398^^^^0399^^^^039a^^^^039b^^^^039c^^^^039d^^^^039e^^^^039f%
+  ^^^^03a0^^^^03a1^^^^03a2^^^^03a3^^^^03a4^^^^03a5^^^^03a6^^^^03a7^^^^03a8^^^^03a9^^^^03aa^^^^03ab%
+  ^^^^03ac^^^^03ad^^^^03ae^^^^03af^^^^03b0^^^^03b1^^^^03b2^^^^03b3^^^^03b4^^^^03b5^^^^03b6^^^^03b7%
+  ^^^^03b8^^^^03b9^^^^03ba^^^^03bb^^^^03bc^^^^03bd^^^^03be^^^^03bf^^^^03c0^^^^03c1^^^^03c2^^^^03c3%
+  ^^^^03c4^^^^03c5^^^^03c6^^^^03c7^^^^03c8^^^^03c9^^^^03ca^^^^03cb^^^^03cc^^^^03cd^^^^03ce^^^^03cf%
+  ^^^^03d0^^^^03d1^^^^03d2^^^^03d3^^^^03d4^^^^03d5^^^^03d6^^^^03d7^^^^03d8^^^^03d9^^^^03da^^^^03db%
+  ^^^^03dc^^^^03dd^^^^03de^^^^03df^^^^03e0^^^^03e1^^^^03e2^^^^03e3^^^^03e4^^^^03e5^^^^03e6^^^^03e7%
+  ^^^^03e8^^^^03e9^^^^03ea^^^^03eb^^^^03ec^^^^03ed^^^^03ee^^^^03ef^^^^03f0^^^^03f1^^^^03f2^^^^03f3%
+  ^^^^03f4^^^^03f5^^^^03f6^^^^03f7^^^^03f8^^^^03f9^^^^03fa^^^^03fb^^^^03fc^^^^03fd^^^^03fe^^^^03ff%
+  % кириллица
+  ^^^^0400^^^^0401^^^^0402^^^^0403^^^^0404^^^^0405^^^^0406^^^^0407^^^^0408^^^^0409^^^^040a^^^^040b%
+  ^^^^040c^^^^040d^^^^040e^^^^040f^^^^0410^^^^0411^^^^0412^^^^0413^^^^0414^^^^0415^^^^0416^^^^0417%
+  ^^^^0418^^^^0419^^^^041a^^^^041b^^^^041c^^^^041d^^^^041e^^^^041f^^^^0420^^^^0421^^^^0422^^^^0423%
+  ^^^^0424^^^^0425^^^^0426^^^^0427^^^^0428^^^^0429^^^^042a^^^^042b^^^^042c^^^^042d^^^^042e^^^^042f%
+  ^^^^0430^^^^0431^^^^0432^^^^0433^^^^0434^^^^0435^^^^0436^^^^0437^^^^0438^^^^0439^^^^043a^^^^043b%
+  ^^^^043c^^^^043d^^^^043e^^^^043f^^^^0440^^^^0441^^^^0442^^^^0443^^^^0444^^^^0445^^^^0446^^^^0447%
+  ^^^^0448^^^^0449^^^^044a^^^^044b^^^^044c^^^^044d^^^^044e^^^^044f^^^^0450^^^^0451^^^^0452^^^^0453%
+  ^^^^0454^^^^0455^^^^0456^^^^0457^^^^0458^^^^0459^^^^045a^^^^045b^^^^045c^^^^045d^^^^045e^^^^045f%
+  ^^^^0460^^^^0461^^^^0462^^^^0463^^^^0464^^^^0465^^^^0466^^^^0467^^^^0468^^^^0469^^^^046a^^^^046b%
+  ^^^^046c^^^^046d^^^^046e^^^^046f^^^^0470^^^^0471^^^^0472^^^^0473^^^^0474^^^^0475^^^^0476^^^^0477%
+  ^^^^0478^^^^0479^^^^047a^^^^047b^^^^047c^^^^047d^^^^047e^^^^047f^^^^0480^^^^0481^^^^0482^^^^0483%
+  ^^^^0484^^^^0485^^^^0486^^^^0487^^^^0488^^^^0489^^^^048a^^^^048b^^^^048c^^^^048d^^^^048e^^^^048f%
+  ^^^^0490^^^^0491^^^^0492^^^^0493^^^^0494^^^^0495^^^^0496^^^^0497^^^^0498^^^^0499^^^^049a^^^^049b%
+  ^^^^049c^^^^049d^^^^049e^^^^049f^^^^04a0^^^^04a1^^^^04a2^^^^04a3^^^^04a4^^^^04a5^^^^04a6^^^^04a7%
+  ^^^^04a8^^^^04a9^^^^04aa^^^^04ab^^^^04ac^^^^04ad^^^^04ae^^^^04af^^^^04b0^^^^04b1^^^^04b2^^^^04b3%
+  ^^^^04b4^^^^04b5^^^^04b6^^^^04b7^^^^04b8^^^^04b9^^^^04ba^^^^04bb^^^^04bc^^^^04bd^^^^04be^^^^04bf%
+  ^^^^04c0^^^^04c1^^^^04c2^^^^04c3^^^^04c4^^^^04c5^^^^04c6^^^^04c7^^^^04c8^^^^04c9^^^^04ca^^^^04cb%
+  ^^^^04cc^^^^04cd^^^^04ce^^^^04cf^^^^04d0^^^^04d1^^^^04d2^^^^04d3^^^^04d4^^^^04d5^^^^04d6^^^^04d7%
+  ^^^^04d8^^^^04d9^^^^04da^^^^04db^^^^04dc^^^^04dd^^^^04de^^^^04df^^^^04e0^^^^04e1^^^^04e2^^^^04e3%
+  ^^^^04e4^^^^04e5^^^^04e6^^^^04e7^^^^04e8^^^^04e9^^^^04ea^^^^04eb^^^^04ec^^^^04ed^^^^04ee^^^^04ef%
+  ^^^^04f0^^^^04f1^^^^04f2^^^^04f3^^^^04f4^^^^04f5^^^^04f6^^^^04f7^^^^04f8^^^^04f9^^^^04fa^^^^04fb%
+  ^^^^04fc^^^^04fd^^^^04fe^^^^04ff%
+  % тире, кавычки, многоточие
+  ^^^^2010^^^^2011^^^^2012^^^^2013^^^^2014^^^^2015^^^^2016^^^^2017^^^^2018^^^^2019^^^^201a^^^^201b%
+  ^^^^201c^^^^201d^^^^201e^^^^201f^^^^2020^^^^2021^^^^2022^^^^2023^^^^2024^^^^2025^^^^2026%
+  % № и ™
+  ^^^^2116^^^^2117^^^^2118^^^^2119^^^^211a^^^^211b^^^^211c^^^^211d^^^^211e^^^^211f^^^^2120^^^^2121%
+  ^^^^2122%
+  % стрелки
+  ^^^^2190^^^^2191^^^^2192^^^^2193^^^^2194^^^^2195^^^^2196^^^^2197^^^^2198^^^^2199%
+  % математические знаки
+  ^^^^2200^^^^2201^^^^2202^^^^2203^^^^2204^^^^2205^^^^2206^^^^2207^^^^2208^^^^2209^^^^220a^^^^220b%
+  ^^^^220c^^^^220d^^^^220e^^^^220f^^^^2210^^^^2211^^^^2212^^^^2213^^^^2214^^^^2215^^^^2216^^^^2217%
+  ^^^^2218^^^^2219^^^^221a^^^^221b^^^^221c^^^^221d^^^^221e^^^^221f^^^^2220^^^^2221^^^^2222^^^^2223%
+  ^^^^2224^^^^2225^^^^2226^^^^2227^^^^2228^^^^2229^^^^222a^^^^222b^^^^222c^^^^222d^^^^222e^^^^222f%
+  ^^^^2230^^^^2231^^^^2232^^^^2233^^^^2234^^^^2235^^^^2236^^^^2237^^^^2238^^^^2239^^^^223a^^^^223b%
+  ^^^^223c^^^^223d^^^^223e^^^^223f^^^^2240^^^^2241^^^^2242^^^^2243^^^^2244^^^^2245^^^^2246^^^^2247%
+  ^^^^2248^^^^2249^^^^224a^^^^224b^^^^224c^^^^224d^^^^224e^^^^224f^^^^2250^^^^2251^^^^2252^^^^2253%
+  ^^^^2254^^^^2255^^^^2256^^^^2257^^^^2258^^^^2259^^^^225a^^^^225b^^^^225c^^^^225d^^^^225e^^^^225f%
+  ^^^^2260^^^^2261^^^^2262^^^^2263^^^^2264^^^^2265^^^^2266^^^^2267^^^^2268^^^^2269^^^^226a^^^^226b%
+  ^^^^226c^^^^226d^^^^226e^^^^226f%
+  ^^00}
+\lst@RestoreCatcodes
+\makeatother
+
+\usepackage{xcolor}
+\usepackage[hidelinks,unicode]{hyperref}
+\usepackage{microtype}
+
+% ------------------------------------------------------------ LDE: маркеры ----
+% Карта «место на странице → элемент» для Studio: \ldemark{N} пишет в .lpos
+% «N страница x y» в момент вывода страницы (точные координаты, без SyncTeX).
+\newwrite\ldeposfile
+\immediate\openout\ldeposfile=\jobname.lpos
+\newcommand{\ldemark}[1]{\ifvmode\leavevmode\fi\pdfsavepos
+  \write\ldeposfile{#1 \the\ReadonlyShipoutCounter\space\the\pdflastxpos\space\the\pdflastypos}}
+\newcommand{\ldemarkv}[1]{\pdfsavepos
+  \write\ldeposfile{#1 \the\ReadonlyShipoutCounter\space\the\pdflastxpos\space\the\pdflastypos}}
+
+% ---------------------------------------------------------- LDE: заголовки ----
+% п. 6.2: разделы — с абзацного отступа, полужирным, с новой страницы;
+% структурные элементы — по центру, прописными; приложения — п. 6.14.
+% \ldesectionbreak — что перед разделом и структурным элементом: ГОСТ — новая страница;
+% профиль (тезисы) может заменить на \par (\renewcommand в preamble_extra)
+\newcommand{\ldesectionbreak}{\clearpage}
+\makeatletter
+\newcommand{\ldesection}[3]{% {номер}{заголовок}{маркер}
+  \ldesectionbreak\phantomsection
+  \addcontentsline{toc}{section}{\protect\numberline{#1}#2}%
+  \ldeheadbefore{\par\ldeheadalign\noindent\hangindent=\parindent\hspace*{\parindent}\ldeheadfont\ldemark{#3}#1\quad #2\par}%
+  \nobreak\vspace{\ldeblockskip}\@afterheading}
+\newcommand{\ldesubsection}[3]{%
+  \par\addvspace{\ldeblockskip}\phantomsection
+  \addcontentsline{toc}{subsection}{\protect\numberline{#1}#2}%
+  \ldeheadbefore{\ldeheadalign\noindent\hspace*{\parindent}\ldeheadfont\ldemark{#3}#1\quad #2\par}%
+  \nobreak\vspace{\ldeblockskip}\nobreak\@afterheading}
+\newcommand{\ldesubsubsection}[3]{%
+  \par\addvspace{\ldeblockskip}\phantomsection
+  \addcontentsline{toc}{subsubsection}{\protect\numberline{#1}#2}%
+  \ldeheadbefore{\ldeheadalign\noindent\hspace*{\parindent}\ldeheadfont\ldemark{#3}#1\quad #2\par}%
+  \nobreak\vspace{\ldeblockskip}\nobreak\@afterheading}
+\newcommand{\ldeunnumbered}[3]{% {уровень}{заголовок}{маркер}
+  \ifnum#1=1 \ldesectionbreak\fi\par\addvspace{\ldeblockskip}\phantomsection
+  \ifnum#1=1 \addcontentsline{toc}{section}{#2}\else\addcontentsline{toc}{subsection}{#2}\fi
+  \ldeheadbefore{\ldeheadalign\noindent\hspace*{\parindent}\ldeheadfont\ldemark{#3}#2\par}%
+  \nobreak\vspace{\ldeblockskip}\nobreak\@afterheading}
+\newcommand{\ldestructural}[2]{% {ЗАГОЛОВОК}{маркер} — по центру, прописными
+  \ldesectionbreak\phantomsection
+  \addcontentsline{toc}{section}{#1}%
+  \ldeheadbefore{\ldestructalign\ldeheadfont\ifx\relax#2\relax\else\ldemark{#2}\fi #1\par}%
+  \nobreak\vspace{\ldeblockskip}\nobreak\@afterheading}
+\newcommand{\ldeappendix}[4]{% {буква}{заголовок}{маркер}{статус (обязательное…)}
+  \clearpage\phantomsection
+  \addcontentsline{toc}{section}{Приложение #1 #2}%
+  \ldeheadbefore{\ldestructalign\ldeheadfont\ldemark{#3}ПРИЛОЖЕНИЕ #1\par}%
+  \ifx\relax#4\relax\else{\ldestructalign(#4)\par}\fi
+  {\ldestructalign\ldeheadfont #2\par}%
+  \nobreak\vspace{\ldeblockskip}\nobreak\@afterheading}
+% п. 6.13 (содержание): отточие, номера страниц справа
+\renewcommand{\@pnumwidth}{2.5em}
+\renewcommand*\l@section{\@dottedtocline{1}{0em}{1.8em}}
+\renewcommand*\l@subsection{\@dottedtocline{2}{1.8em}{2.6em}}
+\renewcommand*\l@subsubsection{\@dottedtocline{3}{4.4em}{3.4em}}
+\newcommand{\ldetoc}[2]{\clearpage{\centering\bfseries\ifx\relax#2\relax\else\ldemark{#2}\fi #1\par}\vspace{\ldeblockskip}\@starttoc{toc}}
+\makeatother
+
+% ----------------------------------------------------- LDE: объекты и вставки ----
+\newcommand{\ldefigalign}{\centering}
+\newcommand{\ldefigurename}{Рисунок}% профиль на английском — Figure
+\newcommand{\ldefigcaption}[2]{\par\vspace{\ldecapgap}{\ldefigalign\hyphenpenalty=10000 \ldefigurename\ #1\ \textemdash\ #2\par}}
+\newcommand{\ldesubcaption}[1]{\par{\ldefigalign #1\par}}
+\newcommand{\ldestale}[1]{\par{\centering\color{red}\small\bfseries #1\par}}
+\newcommand{\ldemissing}[1]{\fbox{\parbox[c][4cm][c]{0.6\linewidth}{\centering\color{red}#1}}}
+\newcommand{\ldestaleval}[1]{\textcolor{red}{#1}}
+\newcommand{\ldeunknown}[1]{\textcolor{red}{\textbf{#1}}}
+% Пояснения к формуле (ГОСТ 7.32 п. 6.8.2): «где» без абзацного отступа; обозначения в следующих
+% строках пояснения стоят точно под обозначением первой строки (отступ = ширине «где »).
+\newlength{\ldegdewidth}
+\AtBeginDocument{\settowidth{\ldegdewidth}{где\ }}
+\newcommand{\ldegde}{\makebox[\ldegdewidth][l]{где}}
+\newcommand{\ldegdeindent}{\hspace*{\ldegdewidth}}
+
+% \normalsize в классе переустанавливает отбивки формул — применяем свои после него
+\usepackage{etoolbox}
+\appto\normalsize{\ldeapplyskips}
+\AtBeginDocument{\ldeapplyskips}
