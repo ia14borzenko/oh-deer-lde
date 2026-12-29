@@ -1,0 +1,36 @@
+<!doctype html><html lang="ru"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LDE · Документ</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e8ecf1;color:#203046;font:14px system-ui}
+nav{display:flex;gap:8px;align-items:center;padding:8px 12px;background:white;position:sticky;top:0}
+b{margin-right:auto}button{border:1px solid #d5dce7;border-radius:8px;padding:7px 12px;background:white;color:inherit;cursor:pointer}
+button:disabled{opacity:.45}img{width:calc(100% - 24px);max-width:900px;margin:12px auto;display:block;box-shadow:0 2px 6px #20304626}
+img[hidden]{display:none}
+</style>
+<nav><b>LDE</b><button id="prev" disabled aria-label="Назад">←</button><span id="label">Загрузка…</span>
+<button id="next" disabled aria-label="Далее">→</button><button id="refresh">Обновить</button></nav>
+<img id="sheet" alt="Страница отчёта" hidden>
+<script>
+let id=0, page=1, latest=0, origin;
+const send=(method,params,notify=false)=>{const msg={jsonrpc:'2.0',method,params};
+ if(!notify)msg.id=++id; parent.postMessage(msg,origin||'*');return id};
+function show(result) {
+ const picture=result?.content?.find(x=>x.type==='image'&&x.mimeType==='image/png');
+ const text=result?.content?.find(x=>x.type==='text')?.text||'';
+ const numbers=text.match(/Страница (\d+) из (\d+)/);
+ if(!picture||!numbers){label.textContent='PDF не готов';sheet.hidden=true;return}
+ page=+numbers[1];label.textContent=page+' / '+numbers[2];prev.disabled=page<=1;next.disabled=page>=+numbers[2];
+ sheet.src='data:image/png;base64,'+picture.data;sheet.hidden=false;
+}
+function go(n){latest=send('tools/call',{name:'render_page',arguments:{page:n,width:1100}})}
+prev.onclick=()=>go(page-1);next.onclick=()=>go(page+1);refresh.onclick=()=>go(page);
+addEventListener('message',e=>{
+ if(e.source!==parent||!e.data||e.data.jsonrpc!=='2.0'||(origin&&origin!==e.origin))return;
+ const m=e.data;
+ if(m.id===1&&m.result){if(e.origin!=='null')origin=e.origin;send('ui/notifications/initialized',{},true)}
+ else if(m.method==='ui/notifications/tool-result')show(m.params);
+ else if(latest&&m.id===latest)show(m.result);
+});
+send('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'LDE',version:'1.0.0'},appCapabilities:{}});
+</script></html>

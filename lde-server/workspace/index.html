@@ -1,0 +1,24 @@
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LDE · Подключение</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;font:16px/1.5 system-ui;color:#192637}
+main{width:min(94%,650px);margin:7vh auto;padding:clamp(18px,5vw,40px);background:white;border:1px solid #dfe5ec;border-radius:20px}
+h1{font-size:26px;margin:6px 0 16px}label,summary{font-size:14px;font-weight:600;display:block;margin:16px 0 5px}
+input,pre{font:14px/1.6 monospace;padding:10px;width:100%;border:1px solid #cbd4df;border-radius:8px;white-space:pre-wrap;overflow-wrap:anywhere}
+button,a{display:inline-block;background:#214fba;color:white;border:0;border-radius:9px;padding:12px 16px;font-weight:600;font-size:15px;cursor:pointer;text-decoration:none}
+button{margin-top:16px}p,small{color:#51637a}#message{font-weight:600}summary{cursor:pointer}
+
+#workspace {position:fixed;inset:0;background:#f4f6fa}#workspace nav{display:flex;align-items:center;gap:14px;padding:8px 14px;height:54px}
+#workspace a,#workspace button{margin:0;padding:8px 12px;font-size:13px}iframe{display:block;width:100%;height:calc(100% - 54px);border:0}
+</style><main><small>LDE &nbsp; / &nbsp; Подключение</small><h1>Открыть отчёт в Studio</h1>
+<p>Выберите подписанный профиль сервиса и укажите его открытый ключ. Для работы в Studio понадобится вход на портал.</p>
+<form id="choose"><label for="profile">Профиль сервиса</label><input id="profile" type="file" accept=".json,application/json">
+<small>Оставьте поле пустым для профиля этого сервера.</small>
+<label for="pin">Открытый ключ Ed25519</label><input id="pin" required autocomplete="off" spellcheck="false" placeholder="Ключ из профиля владельца">
+<button>Проверить подпись</button></form>
+<p id="message" role="status"></p><section hidden id="result"><button id="panel">Открыть в панели</button> <a id="openStudio" rel="noopener noreferrer" target="_blank">Открыть Studio ↗</a>
+<details><summary>Конфигурация агента</summary><pre id="snippet"></pre>
+<p>Передайте секретный токен через хранилище клиента. Страница не запрашивает токен. Подстановка переменных зависит от клиента.</p></details></section>
+<script src="client.js" defer></script></main>
+<section id="workspace" hidden><nav><button id="back">← Профили</button><a id="login" target="_blank" rel="noopener noreferrer">Войти на портал ↗</a><button id="retry">Обновить</button></nav>
+<iframe id="studio" title="LDE Studio" referrerpolicy="no-referrer"></iframe></section></html>

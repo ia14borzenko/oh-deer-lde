@@ -1,0 +1,90 @@
+# Render the placeholders before nginx -t. Include the portal's internal /__krabb_auth endpoint.
+limit_req_zone $binary_remote_addr zone=lde_agent_rate:1m rate=5r/s;
+limit_conn_zone $binary_remote_addr zone=lde_ws_conn:1m;
+upstream lde_ws_engine { server unix:/opt/lde-workspace/worker-ipc/worker.sock; }
+upstream lde_ws_auth { server unix:/opt/lde-workspace/auth-ipc/auth.sock; }
+server {
+    listen 80;
+    listen [::]:80;
+    server_name @STUDIO@ @AGENT@;
+    location /.well-known/acme-challenge/ { root /var/www/html; }
+    location / { return 404; }
+}
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name @STUDIO@;
+    ssl_certificate /etc/letsencrypt/live/lde-workspace/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/lde-workspace/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    include snippets/krabb-gate.conf;
+    client_max_body_size 256k;
+    limit_conn lde_ws_conn 20;
+    access_log off;
+    add_header Cache-Control "private, no-store" always;
+    add_header Referrer-Policy no-referrer always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'; object-src 'none'; frame-ancestors 'self' https://@AGENT@; base-uri 'none'" always;
+    location / {
+        if ($host != @STUDIO@) { return 403; }
+        if ($request_method !~ ^(GET|POST)$) { return 405; }
+        set $check_origin "$request_method|$http_origin";
+        if ($http_origin = "https://@STUDIO@") { set $check_origin ok; }
+        if ($check_origin ~ ^POST) { return 403; }
+        auth_request /__krabb_auth;
+        error_page 401 = @krabb_login;
+        proxy_pass http://lde_ws_engine;
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Cookie "";
+        proxy_set_header Authorization "";
+        proxy_set_header X-LDE-Channel studio;
+        proxy_buffering off;
+        proxy_read_timeout 120s;
+    }
+}
+server {
+    listen 443 ssl;
+    listen [::]:443 ssl;
+    server_name @AGENT@;
+    ssl_certificate /etc/letsencrypt/live/lde-workspace/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/lde-workspace/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    access_log off;
+    client_max_body_size 256k;
+    limit_conn lde_ws_conn 10;
+    add_header Cache-Control "no-store" always;
+    add_header X-Content-Type-Options nosniff always;
+    add_header Referrer-Policy no-referrer always;
+    add_header Content-Security-Policy "default-src 'none'; script-src 'self'; connect-src 'self'; frame-src https://@STUDIO@; style-src 'unsafe-inline'; base-uri 'none'; frame-ancestors 'none'" always;
+    root /opt/lde-workspace/public;
+    location = / { try_files /index.html =404; }
+    location = /client.js { try_files $uri =404; }
+    location = /.well-known/lde.json {
+        add_header Access-Control-Allow-Origin "*" always;
+        default_type application/json;
+        alias /opt/lde-workspace/public/public.json;
+    }
+    location = /_auth {
+        internal;
+        proxy_pass http://lde_ws_auth;
+        proxy_method GET;
+        proxy_pass_request_body off;
+        proxy_set_header Content-Length "";
+        proxy_set_header Cookie "";
+        proxy_set_header Authorization $http_authorization;
+    }
+    location ~ ^/(mcp|api/pdf)$ {
+        if ($host != @AGENT@) { return 403; }
+        if ($http_origin != "") { return 403; }
+        if ($args != "") { return 400; }
+        limit_req zone=lde_agent_rate burst=18 nodelay;
+        auth_request /_auth;
+        proxy_pass http://lde_ws_engine;
+        proxy_set_header Cookie "";
+        proxy_set_header Authorization "";
+        proxy_set_header X-LDE-Channel agent;
+        proxy_read_timeout 110s;
+    }
+    location / { return 404; }
+}
