@@ -12,10 +12,15 @@ PDF, где любой элемент открывается щелчком. Н�
 
 ```sh
 git clone https://github.com/ia14borzenko/lde.git && cd lde
+bin/lde doctor --system # определить дистрибутив и проверить системные пакеты без сети
 bin/lde doctor --fix    # TinyTeX, pandoc, venv — в домашний каталог, без sudo (сеть нужна только здесь)
 bin/lde app install     # один раз: команда `lde` и ярлык «LDE Studio» в меню приложений
 lde                     # открыть LDE Studio
 ```
+
+Если чего-то не хватает, LDE покажет команду для `pacman`, `apt` или `dnf` в зависимости
+от дистрибутива. На неизвестной системе она перечислит недостающие инструменты.
+Системные пакеты пользователь устанавливает самостоятельно.
 
 После установки LDE запускается как обычное приложение: из меню («LDE Studio», раздел «Офис») или
 командой `lde` в терминале — окно открывается отдельно, терминал сразу свободен. Открывается
@@ -75,6 +80,7 @@ lde submit -C ~/Documents/LDE/мой-отчёт                              # P
 | `lde server login <адрес> <имя>`, `lde share new\|list\|pull\|accept\|reject\|reply` | сервер LDE; ссылка на документ для рецензента и приём его правок |
 | `lde feedback check "…"`, `lde feedback new …`, `lde feedback analyze`, `lde feedback list` | обращения агентов: есть ли нужное в LDE; ошибка / нет инструмента / ручная рутина → `agent-feedback/` |
 | `lde publish`, `lde sync`, `lde clone <id> <папка>`, `lde remote list\|member` | проект на сервере (зашифрован), синхронизация со слиянием по блокам, участники |
+| `lde doctor --system` | дистрибутив и подсказки по системным пакетам без сети |
 | `lde doctor [--fix]`, `lde skill-status` | инструменты; скилл агента `lde` (`~/.dsh/skills/lde` → `skill/lde`) |
 
 ## Сервер LDE
@@ -142,9 +148,9 @@ toolchain/venv/bin/python tests/smoke.py                         # сквозн�
 toolchain/venv/bin/python tests/ui/screens.py                   # скриншоты Studio (headless, демо-проект)
 ```
 
-Требования: Linux, без sudo. TinyTeX, pandoc, venv — ставит `lde doctor --fix` (сеть нужна только
+Для работы нужны Linux x86-64, Python 3.11 или новее и Git. TinyTeX, pandoc, venv — ставит `lde doctor --fix` (сеть нужна только
 для установки; каталог инструментов — `~/.local/share/lde-tools`, другой — `LDE_TOOLS_DIR=…` в
-`toolchain/local.env`). LibreOffice — для DOCX-проверок; Google Chrome — для окна Studio и UI-тестов.
+`toolchain/local.env`). LibreOffice нужен для проверки DOCX, Chrome или Chromium — для окна Studio и UI-тестов.
 
 ## Лицензия
 

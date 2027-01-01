@@ -21,9 +21,17 @@ Then:
 ```sh
 git clone https://github.com/ia14borzenko/lde.git
 cd lde
-bin/lde doctor          # what is installed and what is missing
+bin/lde doctor --system # check system dependencies offline, even before Python is installed
 bin/lde doctor --fix    # install the missing parts
 ```
+
+All `doctor` modes detect the distribution from `/etc/os-release` or, if unavailable,
+`/usr/lib/os-release`. LDE checks `ID` first and then each entry in `ID_LIKE` in order.
+It suggests commands for Arch and derivatives (`pacman`), Debian and Ubuntu (`apt`),
+and Fedora and RHEL derivatives (`dnf`). For other systems it lists missing tools.
+Review and run any needed system package commands yourself. LDE never runs `sudo`.
+
+Run `bin/lde doctor` for a full check, including the toolchain and network connectivity.
 
 `doctor --fix` installs, pinned and checksum-verified:
 

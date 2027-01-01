@@ -76,10 +76,14 @@ No `sudo` is needed — the toolchain goes to your home directory.
 ```sh
 git clone https://github.com/ia14borzenko/lde.git
 cd lde
+bin/lde doctor --system  # detects the Linux distribution and lists missing system packages offline
 bin/lde doctor --fix     # installs TinyTeX, pandoc and a Python venv into ~/.local/share/lde-tools (needs network once)
 bin/lde app install      # adds the `lde` command and an "LDE Studio" launcher to your applications menu
 lde                      # opens LDE Studio
 ```
+
+LDE suggests commands for `pacman`, `apt` or `dnf` when it recognizes the distribution.
+You choose which system packages to install and run the commands yourself.
 
 Create a report from the example, or bring an existing Word document:
 

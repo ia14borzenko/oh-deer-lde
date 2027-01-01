@@ -2,7 +2,9 @@
 # toolchain/doctor.sh — диагностика окружения LDE и (с --fix) установка недостающего.
 #
 # Использование:
-#   toolchain/doctor.sh [--fix] [--quiet]
+#   toolchain/doctor.sh [--fix | --system] [--quiet]
+# --system: показать дистрибутив и системные зависимости без сети и установки.
+# --fix: установить инструменты в домашний каталог. Команды sudo только выводятся.
 # Коды возврата: 0 — всё критичное на месте; 1 — чего-то критичного не хватает.
 set -euo pipefail
 
@@ -12,21 +14,26 @@ export LDE_ROOT
 . "$SCRIPT_DIR/env.env"
 . "$SCRIPT_DIR/pins.env"
 . "$SCRIPT_DIR/common.sh"
+. "$SCRIPT_DIR/distro.sh"
 
 export PATH="$LDE_TEX_BIN:$HOME/.local/bin:$PATH"
 
 FIX=0
+SYSTEM_ONLY=0
 QUIET=0
 for arg in "$@"; do
   case "$arg" in
     --fix) FIX=1 ;;
+    --system) SYSTEM_ONLY=1 ;;
     --quiet|-q) QUIET=1 ;;
     -h|--help)
-      sed -n '2,10p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 0 ;;
+      sed -n '2,8p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//' >&2; exit 0 ;;
     *) lde_die "doctor.sh: неизвестный аргумент: $arg" ;;
   esac
 done
 
+if (( FIX && SYSTEM_ONLY )); then lde_die "Выберите --system или --fix"; fi
+lde_detect_distro
 lde_log_start doctor
 # вывод дублируем в лог, но не теряем цвет в терминале
 if [ "$QUIET" = 0 ]; then
@@ -36,12 +43,13 @@ fi
 FAILED=0
 WARNED=0
 
-# name|bin|version-args|critical(1/0)|hint
+# name|bin|version-args|critical(1/0)|hint|system-package (необязательно)
 check_bin() {
   local name="$1" bin="$2" ver_args="$3" critical="$4" hint="$5"
-  local path ver status
+  local path ver
   if ! have "$bin"; then
     printf '%-14s %-8s %-28s %s\n' "$name" "MISSING" "-" "$hint"
+    if [[ -n "${6:-}" ]]; then OPTIONAL_PACKAGES+=("$6"); fi
     if [ "$critical" = 1 ]; then FAILED=$((FAILED+1)); else WARNED=$((WARNED+1)); fi
     return 0
   fi
@@ -75,12 +83,56 @@ check_py_module() {
   fi
 }
 
+check_system() {
+  local py browser candidate mod magick=magick octave=octave-cli
+  OPTIONAL_PACKAGES=()
+  lde_print_distro
+  lde_prerequisites
+  echo ""
+  echo "--- Системные инструменты ---"
+  check_bin git git "--version" 0 "git init проекта"
+  check_bin soffice "$LDE_SOFFICE" "--version --headless" 0 "рендер DOCX и проверка в LibreOffice" libreoffice
+  check_bin pdftotext pdftotext "-v" 0 "проверка текста PDF" poppler
+  check_bin pdftoppm pdftoppm "-v" 0 "проверка геометрии PDF" poppler
+  if ! have magick && have convert; then magick=convert; fi
+  check_bin ImageMagick "$magick" "--version" 0 "замена SVG на PNG" imagemagick
+  if ! have octave-cli && have octave; then octave=octave; fi
+  check_bin Octave "$octave" "--version" 0 "для расчётов .m" octave
+  check_bin gnuplot gnuplot "--version" 0 "графики Octave" gnuplot
+  for mod in numpy matplotlib; do
+    if python3 -c "import $mod" >/dev/null 2>&1; then
+      printf '%-14s %-8s %s\n' "$mod" OK "системный python3 (для calc/*)"
+    else
+      printf '%-14s %-8s %s\n' "$mod" MISSING "системный python3 (для calc/*)"
+      WARNED=$((WARNED+1))
+      OPTIONAL_PACKAGES+=("$mod")
+    fi
+  done
+  # Используем тот же выбор браузера, что и в Studio, включая LDE_BROWSER.
+  py="$(lde_python)"
+  if ! browser="$(cd "$LDE_ROOT" && "$py" -c 'from lde.app import browser; print(browser() or "")' 2>/dev/null)"; then
+    # До установки Python тот же поиск выполняем в Bash.
+    browser=${LDE_BROWSER:-}
+    if [[ -z "$browser" ]]; then
+      for candidate in google-chrome google-chrome-stable chromium chromium-browser; do
+        if have "$candidate"; then browser=$candidate; break; fi
+      done
+    fi
+  fi
+  check_bin "браузер" "${browser:-google-chrome}" "--version" 0 "окно Studio (Chrome или Chromium)" chromium
+  check_bin code code "--version" 0 "VS Code (кнопка «Проект в VS Code»)"
+  lde_package_hint "Дополнительные возможности LDE" "${OPTIONAL_PACKAGES[@]}"
+  echo ""
+}
+
 run_checks() {
   FAILED=0; WARNED=0
   echo "==================================================================="
   echo " LDE doctor — проверка инструментов (LDE_ROOT=$LDE_ROOT)"
   echo "==================================================================="
   echo ""
+  check_system
+  if (( SYSTEM_ONLY )); then return 0; fi
   echo "--- TeX (TinyTeX: $LDE_TINYTEX_DIR) ---"
   check_bin xelatex  "$LDE_TEX_BIN/xelatex"  "--version" 1 "TeX: bin/lde doctor --fix"
   check_bin pdflatex "$LDE_TEX_BIN/pdflatex" "--version" 0 "нужен только для pdfLaTeX-fallback"
@@ -102,11 +154,6 @@ run_checks() {
   echo ""
   echo "--- Документный конвейер ---"
   check_bin pandoc "$LDE_PANDOC" "--version" 1 "pandoc: bin/lde doctor --fix"
-  check_bin soffice "soffice" "--version --headless" 0 "нужен для рендера DOCX/LibreOffice QA"
-  check_bin pdftotext "pdftotext" "-v" 0 "нужен для QA текста (poppler-utils)"
-  check_bin pdftoppm "pdftoppm" "-v" 0 "нужен для QA геометрии (poppler-utils)"
-  check_bin convert "convert" "--version" 0 "ImageMagick: PNG-fallback для SVG"
-  check_bin magick "magick" "--version" 0 "ImageMagick 7"
   echo ""
   echo "--- Python venv ($LDE_VENV) ---"
   printf '%-24s %-8s %s\n' "python" "$([ -x "$LDE_VENV/bin/python" ] && echo OK || echo MISSING)" "$("$LDE_VENV/bin/python" --version 2>/dev/null || echo '-')"
@@ -119,17 +166,6 @@ run_checks() {
   check_py_module tomlkit "tomlkit" "$py"
   check_py_module olefile "olefile" "$py"
   check_py_module websocket "websocket-client" "$py"
-  echo ""
-  echo "--- LDE v2: расчёты и Studio ---"
-  printf '%-24s %-8s %s\n' "python3 (расчёты)" "$(python3 -c 'import numpy, matplotlib' 2>/dev/null && echo OK || echo WARN)" "numpy + matplotlib в системном python3 (для calc/*)"
-  # Проверяем тот же браузер, который выберет Studio, включая LDE_BROWSER.
-  local browser
-  browser="$(cd "$LDE_ROOT" && "$py" -c 'from lde.app import browser; print(browser() or "")')" || browser=""
-  check_bin "браузер" "${browser:-google-chrome}" "--version" 0 "окно Studio (Chrome или Chromium)"
-  echo ""
-  echo "--- Редактор и служебное ---"
-  check_bin code "code" "--version" 0 "VS Code (кнопка «Проект в VS Code»)"
-  check_bin git  "git"  "--version" 0 "git init проекта"
   echo ""
   echo "--- Сеть (не обязательна для работы) ---"
   if lde_net_ok; then
@@ -158,6 +194,7 @@ print_summary() {
 }
 
 run_checks
+if (( SYSTEM_ONLY )); then exit 0; fi
 if [ "$FIX" = 1 ]; then
   echo ""
   lde_info "== doctor --fix: доустановка недостающего =="

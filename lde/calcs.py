@@ -333,7 +333,7 @@ def run_calc(root: Path, c: Calc, calcs: dict[str, Calc], log=print) -> dict:
         if not octave:      # отказ — как у упавшего скрипта: причина в окне расчёта и lde status
             octave = "sh"
         env["QT_QPA_PLATFORM"] = "offscreen"
-        cmd = ["sh", "-c", "echo 'для расчёта на Octave (script = *.m) нужен octave-cli: sudo apt install octave'; exit 127"] \
+        cmd = ["sh", "-c", "echo 'Для расчёта по скрипту *.m нужен Octave. Подсказки по установке — lde doctor --system'; exit 127"] \
             if octave == "sh" else [octave, "--norc", "--quiet", "--no-window-system", "--path", str(RUNTIME_DIR / "octave"),
                "--eval", f"graphics_toolkit('gnuplot'); set(0, 'defaultfigurevisible', 'off'); run('{c.script}');"]
     else:

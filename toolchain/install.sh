@@ -20,6 +20,7 @@ export LDE_ROOT
 . "$SCRIPT_DIR/env.env"
 # shellcheck source=common.sh
 . "$SCRIPT_DIR/common.sh"
+. "$SCRIPT_DIR/distro.sh"
 
 # --- зафиксированные версии (единый источник: toolchain/pins.env) ---
 # shellcheck source=pins.env
@@ -182,7 +183,7 @@ install_venv() {
   net_available || { manual_hint; return 1; }
   if [ ! -x "$LDE_VENV/bin/python" ]; then
     lde_info "создание venv: $LDE_VENV"
-    python3 -m venv "$LDE_VENV" || { lde_err "python3 -m venv не работает (нет python3-venv?)"; return 1; }
+    python3 -m venv "$LDE_VENV" || { lde_err "python3 -m venv не работает. Проверьте системные пакеты через bin/lde doctor --system."; return 1; }
   fi
   lde_info "pip install -r toolchain/requirements.txt"
   "$LDE_VENV/bin/pip" install --quiet --upgrade pip || true
@@ -194,6 +195,9 @@ install_venv() {
 }
 
 # ------------------------------------------------------------------ main ----
+lde_detect_distro
+lde_print_distro
+lde_prerequisites
 rc=0
 install_tinytex        || rc=1
 [ "$rc" = 0 ] && { install_tex_packages || rc=1; }
