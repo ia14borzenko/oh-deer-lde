@@ -79,4 +79,5 @@ Everything Studio does is also available as `lde` commands — convenient for sc
 | `lde feedback new --kind bug\|missing\|routine\|docs\|ux --title "…" …` | file a report |
 | `lde feedback analyze \| list \| show <id> \| status <id> <status>` | routine detection; the inbox |
 | `lde doctor [--fix]` | check / install the toolchain |
+| `lde doctor --system` | detect the Linux distribution and suggest missing system packages offline |
 | `lde skill-status` | is the agent skill installed |

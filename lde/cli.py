@@ -54,7 +54,7 @@ HELP = """LDE — среда составления отчётов по ГОСТ
   feedback analyze            признаки ручной рутины в проекте · feedback list|show <id>
 
 Служебное
-  doctor [--fix]              проверить/доустановить инструменты
+  doctor [--fix | --system]   проверить инструменты, доустановить их или показать системные пакеты
   skill-status                скилл агента lde установлен?
   version
 
@@ -731,7 +731,11 @@ def _kv(items: list[str]) -> dict:
 
 # --------------------------------------------------------------- service ----
 def cmd_doctor(args):
-    cmd = ["bash", str(ROOT / "toolchain" / "doctor.sh")] + (["--fix"] if args.fix else [])
+    cmd = ["bash", str(ROOT / "toolchain" / "doctor.sh")]
+    if args.fix:
+        cmd.append("--fix")
+    if args.system:
+        cmd.append("--system")
     return subprocess.call(cmd)
 
 
@@ -778,7 +782,11 @@ def main(argv=None):
     s = sub.add_parser("list"); s.add_argument("what"); s.add_argument("name", nargs="?"); s.set_defaults(fn=cmd_list)
     s = sub.add_parser("info"); s.add_argument("what"); s.set_defaults(fn=cmd_info)
     s = sub.add_parser("new"); s.add_argument("kind"); s.add_argument("rest", nargs=argparse.REMAINDER); s.set_defaults(fn=cmd_new)
-    s = sub.add_parser("doctor"); s.add_argument("--fix", action="store_true"); s.set_defaults(fn=cmd_doctor)
+    s = sub.add_parser("doctor")
+    mode = s.add_mutually_exclusive_group()
+    mode.add_argument("--fix", action="store_true", help="установить инструменты LDE в домашний каталог")
+    mode.add_argument("--system", action="store_true", help="показать дистрибутив и системные зависимости без установки и сети")
+    s.set_defaults(fn=cmd_doctor)
     s = sub.add_parser("skill-status"); s.set_defaults(fn=cmd_skill_status)
     _register_more(sub)
 

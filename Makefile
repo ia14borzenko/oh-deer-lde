@@ -15,7 +15,7 @@ doctor:  ## диагностика без установки
 	$(LDE) doctor
 
 unit:    ## юнит-тесты (разбор формата, числа, типографика)
-	$(PY) -m unittest tests/unit/test_core.py
+	$(PY) -m unittest tests/unit/test_core.py tests/unit/test_distro.py
 
 smoke:   ## сквозной сценарий на шаблоне lde init
 	$(PY) tests/smoke.py
